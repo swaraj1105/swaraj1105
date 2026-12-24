@@ -12,10 +12,9 @@
 
 <!--projects:start-->
 <table>
-<tr><td><a href="https://github.com/swaraj1105/ghost-drop"><img src="assets/card-1.svg" width="430" alt="ghost-drop"></a></td><td><a href="https://github.com/swaraj1105/rippleit"><img src="assets/card-2.svg" width="430" alt="rippleit"></a></td></tr>
-<tr><td><a href="https://github.com/swaraj1105/finance-ledger"><img src="assets/card-3.svg" width="430" alt="finance-ledger"></a></td><td><a href="https://github.com/swaraj1105/venuevista"><img src="assets/card-4.svg" width="430" alt="venuevista"></a></td></tr>
-<tr><td><a href="https://github.com/swaraj1105/duosync"><img src="assets/card-5.svg" width="430" alt="duosync"></a></td><td><a href="https://github.com/swaraj1105/attendance-app"><img src="assets/card-6.svg" width="430" alt="attendance-app"></a></td></tr>
-<tr><td><a href="https://github.com/swaraj1105/metagenomic-dashboard"><img src="assets/card-7.svg" width="430" alt="metagenomic-dashboard"></a></td><td></td></tr>
+<tr><td><a href="https://ghost-drops.vercel.app/"><img src="assets/card-1.svg" width="430" alt="ghost-drop"></a></td><td><a href="https://rippleit-ten.vercel.app"><img src="assets/card-2.svg" width="430" alt="rippleit"></a></td></tr>
+<tr><td><a href="https://finance-ledger-wine.vercel.app"><img src="assets/card-3.svg" width="430" alt="finance-ledger"></a></td><td><a href="https://attendance-app-drab.vercel.app"><img src="assets/card-4.svg" width="430" alt="attendance-app"></a></td></tr>
+<tr><td><a href="https://venuevista-ochre.vercel.app"><img src="assets/card-5.svg" width="430" alt="venuevista"></a></td><td><a href="https://metagenomic-dashboard.vercel.app"><img src="assets/card-6.svg" width="430" alt="metagenomic-dashboard"></a></td></tr>
 </table>
 <!--projects:end-->
 
