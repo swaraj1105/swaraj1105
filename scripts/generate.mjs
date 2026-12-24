@@ -115,7 +115,6 @@ writeFileSync("assets/build.svg", headingSvg("HOW I BUILD"))
 writeFileSync("assets/connect.svg", headingSvg("CONNECT"))
 writeFileSync("assets/social-linkedin.svg", badgeSvg("linkedin", "LINKEDIN", "swaraj-patil"))
 writeFileSync("assets/social-email.svg", badgeSvg("email", "EMAIL", "patilswaraj703@gmail.com"))
-writeFileSync("assets/social-github.svg", badgeSvg("github", "GITHUB", LOGIN))
 data.projects.forEach((p, i) => writeFileSync(`assets/card-${i + 1}.svg`, cardSvg(p)))
 
 // README: static intro and outro stay as written; the project grid between the markers is rebuilt.

@@ -58,9 +58,8 @@ TypeScript, React, Next.js, Tailwind CSS, Postgres, Firebase, Supabase, WebRTC, 
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/swaraj-patil-ba4258361"><img src="assets/social-linkedin.svg" alt="LinkedIn: swaraj-patil"></a>&nbsp;
-  <a href="mailto:patilswaraj703@gmail.com"><img src="assets/social-email.svg" alt="Email: patilswaraj703@gmail.com"></a>&nbsp;
-  <a href="https://github.com/swaraj1105"><img src="assets/social-github.svg" alt="GitHub: swaraj1105"></a>
+  <a href="https://www.linkedin.com/in/swaraj-patil-ba4258361"><img src="assets/social-linkedin.svg" alt="LinkedIn: swaraj-patil"></a>&nbsp;&nbsp;
+  <a href="mailto:patilswaraj703@gmail.com"><img src="assets/social-email.svg" alt="Email: patilswaraj703@gmail.com"></a>
 </p>
 
 ---
