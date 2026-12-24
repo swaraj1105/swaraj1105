@@ -1,35 +1,58 @@
 <div align="center">
 
-<img src="assets/room.svg" width="880" alt="Pixel-art desk with a monitor scrolling my latest commits and a shelf with one book for each project">
+<p>
+  <img src="assets/room.svg" width="880" alt="Pixel-art desk with a monitor scrolling my latest commits and a shelf with one book for each project">
+  <br>
+  <sub>The monitor scrolls my latest commits. Each book on the shelf is one of my projects, coloured by its language.</sub>
+</p>
 
-<sub>The monitor scrolls my latest commits. Each book on the shelf is one of my projects, coloured by its language.</sub>
+<p>
+  <img src="assets/profile.svg" width="880" alt="swaraj1105, full-stack TypeScript developer">
+</p>
 
-<img src="assets/profile.svg" width="880" alt="swaraj1105, TypeScript developer">
+<p>
+  <img src="assets/stats.svg" width="880" alt="Commits, pull requests, repositories and active days">
+</p>
 
-<img src="assets/stats.svg" width="880" alt="Commits, pull requests, stars and best streak">
-
-<img src="assets/projects.svg" width="880" alt="Projects">
+<p>
+  <img src="assets/projects.svg" width="880" alt="Projects">
+</p>
 
 <!--projects:start-->
-<table>
-<tr><td><a href="https://ghost-drops.vercel.app/"><img src="assets/card-1.svg" width="430" alt="ghost-drop"></a></td><td><a href="https://rippleit-ten.vercel.app"><img src="assets/card-2.svg" width="430" alt="rippleit"></a></td></tr>
-<tr><td><a href="https://finance-ledger-wine.vercel.app"><img src="assets/card-3.svg" width="430" alt="finance-ledger"></a></td><td><a href="https://attendance-app-drab.vercel.app"><img src="assets/card-4.svg" width="430" alt="attendance-app"></a></td></tr>
-<tr><td><a href="https://venuevista-ochre.vercel.app"><img src="assets/card-5.svg" width="430" alt="venuevista"></a></td><td><a href="https://metagenomic-dashboard.vercel.app"><img src="assets/card-6.svg" width="430" alt="metagenomic-dashboard"></a></td></tr>
-</table>
+<p align="center">
+  <a href="https://ghost-drops.vercel.app/"><img src="assets/card-1.svg" width="49%" alt="ghost-drop"></a>
+  <a href="https://rippleit-ten.vercel.app"><img src="assets/card-2.svg" width="49%" alt="rippleit"></a>
+</p>
+<p align="center">
+  <a href="https://finance-ledger-wine.vercel.app"><img src="assets/card-3.svg" width="49%" alt="finance-ledger"></a>
+  <a href="https://attendance-app-drab.vercel.app"><img src="assets/card-4.svg" width="49%" alt="attendance-app"></a>
+</p>
+<p align="center">
+  <a href="https://venuevista-ochre.vercel.app"><img src="assets/card-5.svg" width="49%" alt="venuevista"></a>
+  <a href="https://metagenomic-dashboard.vercel.app"><img src="assets/card-6.svg" width="49%" alt="metagenomic-dashboard"></a>
+</p>
 <!--projects:end-->
 
-<img src="assets/activity.svg" width="880" alt="Contribution activity for the last year with current and best streaks">
+<p>
+  <img src="assets/activity.svg" width="880" alt="Contribution activity for the last year with current and best streaks">
+</p>
 
 </div>
 
-## What I work with
+<p>
+  <img src="assets/stack.svg" width="880" alt="Stack">
+</p>
 
 TypeScript, React, Next.js, Tailwind CSS, Postgres, Firebase, Supabase, WebRTC, the Web Crypto API, Vercel.
 
-## How I like to build
+<p>
+  <img src="assets/build.svg" width="880" alt="How I build">
+</p>
 
 - Test the logic that matters, and say plainly what has not been tested.
-- Keep it free to run where possible, and be honest about the limits that follows from that.
+- Keep it free to run where possible, and be honest about the limits that follow from that.
 - Make it work on a phone first.
 
-<sub>The pictures above are drawn by a script in <code>scripts/</code> and refreshed every day by a GitHub Action.</sub>
+---
+
+<sub>Drawn by <a href="scripts/"><code>scripts/</code></a> and refreshed daily by a GitHub Action &nbsp;·&nbsp; <a href="https://github.com/swaraj1105?tab=repositories">All repositories</a></sub>

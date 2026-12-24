@@ -9,6 +9,11 @@ const LOGIN = process.env.PROFILE_LOGIN || "swaraj1105"
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ""
 const MAX_CARDS = 6
 const FEATURED = ["ghost-drop", "rippleit", "finance-ledger"] // always first, in this order, when they exist
+// Used only when a GitHub repo does not have a description set yet.
+const FALLBACK_DESCRIPTIONS = {
+  rippleit: "Encrypted file sharing for a room. Files delete themselves on a timer.",
+  "finance-ledger": "A private, multi-user finance ledger with CSV import, budgets and recurring payments.",
+}
 
 const COLORS = { TypeScript: "#3178c6", JavaScript: "#f1e05a", Python: "#3572a5", HTML: "#e34c26", CSS: "#563d7c", Java: "#b07219", Go: "#00add8", Rust: "#dea584", C: "#555555", "C++": "#f34b7d", Shell: "#89e051", Jupyter: "#da5b0b", "Jupyter Notebook": "#da5b0b" }
 
@@ -24,7 +29,7 @@ async function gh(path, body) {
 
 const QUERY = `query($login:String!){
   user(login:$login){
-    name bio avatarUrl
+    name bio location avatarUrl
     followers{totalCount}
     pullRequests{totalCount}
     repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:50,orderBy:{field:PUSHED_AT,direction:DESC}){
@@ -50,7 +55,7 @@ async function live() {
   const projects = [...order, ...rest].slice(0, MAX_CARDS).map((name) => {
     const r = repos.find((x) => x.name === name)
     const language = r.primaryLanguage?.name || ""
-    return { name, description: r.description || "", language, color: r.primaryLanguage?.color || COLORS[language] || "#8b93a7", stars: r.stargazerCount, url: r.url, homepage: r.homepageUrl || "" }
+    return { name, description: r.description || FALLBACK_DESCRIPTIONS[name] || "", language, color: r.primaryLanguage?.color || COLORS[language] || "#8b93a7", stars: r.stargazerCount, url: r.url, homepage: r.homepageUrl || "" }
   })
 
   // latest commits across the most recently pushed repos, newest first
@@ -73,7 +78,8 @@ async function live() {
   const lead = repos[0]?.name
   return {
     login: LOGIN,
-    tagline: (u.bio && u.bio.trim()) || (lead ? `TypeScript developer. Working on ${lead} right now.` : "Developer."),
+    location: (u.location && u.location.trim()) || "",
+    tagline: (u.bio && u.bio.trim()) || (lead ? `Full-stack TypeScript developer. Building ${lead} right now.` : "Full-stack developer."),
     followers: u.followers.totalCount,
     repoCount: u.repositories.totalCount,
     stars: repos.reduce((n, r) => n + r.stargazerCount, 0),
@@ -103,6 +109,8 @@ writeFileSync("assets/profile.svg", profileSvg(data))
 writeFileSync("assets/stats.svg", statsSvg(data))
 writeFileSync("assets/activity.svg", activitySvg(data))
 writeFileSync("assets/projects.svg", headingSvg("PROJECTS"))
+writeFileSync("assets/stack.svg", headingSvg("STACK"))
+writeFileSync("assets/build.svg", headingSvg("HOW I BUILD"))
 data.projects.forEach((p, i) => writeFileSync(`assets/card-${i + 1}.svg`, cardSvg(p)))
 
 // README: static intro and outro stay as written; the project grid between the markers is rebuilt.
@@ -110,11 +118,13 @@ const start = "<!--projects:start-->", end = "<!--projects:end-->"
 const readme = readFileSync("README.md", "utf8")
 const cells = data.projects.map((p, i) => {
   const href = p.homepage || p.url || `https://github.com/${LOGIN}/${p.name}`
-  return `<a href="${href}"><img src="assets/card-${i + 1}.svg" width="430" alt="${p.name}"></a>`
+  return `<a href="${href}"><img src="assets/card-${i + 1}.svg" width="49%" alt="${p.name}"></a>`
 })
 const rows = []
-for (let i = 0; i < cells.length; i += 2) rows.push(`<tr><td>${cells[i]}</td>${cells[i + 1] ? `<td>${cells[i + 1]}</td>` : "<td></td>"}</tr>`)
-const grid = `${start}\n<table>\n${rows.join("\n")}\n</table>\n${end}`
+for (let i = 0; i < cells.length; i += 2) {
+  rows.push(`<p align="center">\n  ${cells[i]}${cells[i + 1] ? `\n  ${cells[i + 1]}` : ""}\n</p>`)
+}
+const grid = `${start}\n${rows.join("\n")}\n${end}`
 const a = readme.indexOf(start), b = readme.indexOf(end)
 if (a === -1 || b === -1) throw new Error("README.md is missing the projects markers")
 writeFileSync("README.md", readme.slice(0, a) + grid + readme.slice(b + end.length))
