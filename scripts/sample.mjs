@@ -18,7 +18,7 @@ export const sample = {
   login: "swaraj1105",
   name: "Swaraj Patil",
   location: "Mumbai",
-  tagline: "Full-stack TypeScript developer. Building rippleit right now.",
+  tagline: "Full-stack TypeScript developer.",
   followers: 0, repoCount: 7, stars: 0, commits: 337, prs: 61, bestStreak: 14,
   statsNote: "last 12 months",
   avatar: null,

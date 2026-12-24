@@ -75,12 +75,11 @@ async function live() {
   } catch {}
 
   const calendar = u.contributionsCollection.contributionCalendar.weeks.map((w) => w.contributionDays.map((c) => c.contributionCount))
-  const lead = repos[0]?.name
   return {
     login: LOGIN,
     name: (u.name && u.name.trim()) || LOGIN,
     location: (u.location && u.location.trim()) || "",
-    tagline: (u.bio && u.bio.trim()) || (lead ? `Full-stack TypeScript developer. Building ${lead} right now.` : "Full-stack developer."),
+    tagline: (u.bio && u.bio.trim()) || "Full-stack TypeScript developer.",
     followers: u.followers.totalCount,
     repoCount: u.repositories.totalCount,
     stars: repos.reduce((n, r) => n + r.stargazerCount, 0),
