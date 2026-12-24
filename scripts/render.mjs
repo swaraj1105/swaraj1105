@@ -1,5 +1,6 @@
 // Draws the profile pictures as SVG. Everything here is pure: data in, SVG text out.
 import { pixelText, pixelWidth } from "./font.mjs"
+import { summarize } from "./calendar.mjs"
 
 const U = 8 // one pixel of the room, in SVG units
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
@@ -238,4 +239,34 @@ export function cardSvg(p) {
   ${desc.map((l, i) => `<text x="128" y="${58 + i * 17}" font-family="${MONO}" font-size="12" fill="#8b93a7" shape-rendering="auto">${esc(l)}</text>`).join("")}
   ${starPix(16, 121)}${pixelText(String(p.stars ?? 0), 38, 122, 2, "#4ade80")}
   ${p.language ? `<circle cx="${W - 16 - (p.language.length * 6.6) - 14}" cy="130" r="5" fill="${esc(p.color || "#3178c6")}"/><text x="${W - 16}" y="134" text-anchor="end" font-family="${MONO}" font-size="11" fill="#8b93a7" shape-rendering="auto">${esc(p.language)}</text>` : ""}</svg>`
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Activity: a year of contributions as pixels, with streaks
+// ---------------------------------------------------------------------------------------------------------------------
+export function activitySvg(d) {
+  const weeks = d.calendar && d.calendar.length ? d.calendar : [[0]]
+  const sum = summarize(weeks)
+  const W = 880
+  const H = 216
+  const cell = 8, gap = 2, step = cell + gap
+  const gx = 28, gy = 84
+  const max = Math.max(1, ...weeks.flat())
+  const level = (n) => (n <= 0 ? 0 : Math.min(4, 1 + Math.floor((n / max) * 3.999)))
+  const ramp = ["#161c28", "#0f4a2c", "#127a3e", "#22b455", "#6ff0a0"]
+  let grid = ""
+  weeks.forEach((w, wi) => w.forEach((n, di) => {
+    const last = wi === weeks.length - 1 && di === w.length - 1
+    grid += `<rect x="${gx + wi * step}" y="${gy + di * step}" width="${cell}" height="${cell}" fill="${ramp[level(n)]}"${last ? ` class="today"` : ""}/>`
+  }))
+  const gridW = weeks.length * step - gap
+  const legendX = gx + gridW - (5 * step + pixelWidth("MORE", 1.5) + pixelWidth("LESS", 1.5) + 16)
+  const legend = pixelText("LESS", legendX, gy + 7 * step + 6, 1.5, "#6b7389") + ramp.map((c, i) => `<rect x="${legendX + pixelWidth("LESS", 1.5) + 8 + i * step}" y="${gy + 7 * step + 5}" width="${cell}" height="${cell}" fill="${c}"/>`).join("") + pixelText("MORE", legendX + pixelWidth("LESS", 1.5) + 16 + 5 * step, gy + 7 * step + 6, 1.5, "#6b7389")
+  const sx = gx + gridW + 56
+  const stat = (label, value, i) => pixelText(label, sx, 48 + i * 56, 2, "#8b93a7") + pixelText(value, sx, 48 + i * 56 + 19, 3, "#ffffff")
+  const css = `.today{animation:t 1.4s steps(1) infinite}@keyframes t{50%{fill:#ffffff}}@media (prefers-reduced-motion: reduce){.today{animation:none}}`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)}'s activity: a pixel grid of the last year. Current streak ${sum.current} days, best streak ${sum.best} days, ${sum.total} contributions this year" shape-rendering="crispEdges"><style>${css}</style><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>
+  ${pixelText("> ACTIVITY", gx, 22, 3, "#4ade80")}
+  ${grid}${legend}
+  ${stat("CURRENT STREAK", `${sum.current}D`, 0)}${stat("BEST STREAK", `${sum.best}D`, 1)}${stat("THIS YEAR", String(sum.total), 2)}</svg>`
 }

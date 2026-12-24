@@ -1,7 +1,8 @@
 // Rebuilds everything in assets/ and the project grid in README.md from live GitHub data.
 // Run by the workflow every day; run it by hand with `node scripts/generate.mjs` (add GITHUB_TOKEN for live data).
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs"
-import { roomSvg, profileSvg, statsSvg, headingSvg, cardSvg } from "./render.mjs"
+import { roomSvg, profileSvg, statsSvg, headingSvg, cardSvg, activitySvg } from "./render.mjs"
+import { summarize } from "./calendar.mjs"
 import { sample } from "./sample.mjs"
 
 const LOGIN = process.env.PROFILE_LOGIN || "swaraj1105"
@@ -38,12 +39,6 @@ const QUERY = `query($login:String!){
   }
 }`
 
-function bestStreak(weeks) {
-  let best = 0, run = 0
-  for (const w of weeks) for (const day of w.contributionDays) { run = day.contributionCount > 0 ? run + 1 : 0; if (run > best) best = run }
-  return best
-}
-
 async function live() {
   const { data, errors } = await gh("/graphql", { query: QUERY, variables: { login: LOGIN } })
   if (errors || !data?.user) throw new Error("graphql: " + JSON.stringify(errors))
@@ -74,6 +69,7 @@ async function live() {
     if (img.ok) avatar = `data:${img.headers.get("content-type") || "image/png"};base64,${Buffer.from(await img.arrayBuffer()).toString("base64")}`
   } catch {}
 
+  const calendar = u.contributionsCollection.contributionCalendar.weeks.map((w) => w.contributionDays.map((c) => c.contributionCount))
   const lead = repos[0]?.name
   return {
     login: LOGIN,
@@ -83,7 +79,8 @@ async function live() {
     stars: repos.reduce((n, r) => n + r.stargazerCount, 0),
     commits: u.contributionsCollection.totalCommitContributions,
     prs: u.pullRequests.totalCount,
-    bestStreak: bestStreak(u.contributionsCollection.contributionCalendar.weeks),
+    calendar,
+    bestStreak: summarize(calendar).best,
     statsNote: "commits: last 12 months",
     avatar,
     feed: feed.slice(0, 10),
@@ -104,6 +101,7 @@ for (const f of readdirSync("assets")) if (f.startsWith("card-")) rmSync(`assets
 writeFileSync("assets/room.svg", roomSvg(data))
 writeFileSync("assets/profile.svg", profileSvg(data))
 writeFileSync("assets/stats.svg", statsSvg(data))
+writeFileSync("assets/activity.svg", activitySvg(data))
 writeFileSync("assets/projects.svg", headingSvg("PROJECTS"))
 data.projects.forEach((p, i) => writeFileSync(`assets/card-${i + 1}.svg`, cardSvg(p)))
 

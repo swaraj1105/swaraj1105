@@ -1,5 +1,20 @@
 // Stand-in data so the pictures can be drawn and checked without a network. The workflow replaces all of it.
+// A made-up year of activity so the grid can be drawn without a network: 52 full weeks plus Sunday to Thursday.
+function sampleCalendar() {
+  let a = 1105
+  const rnd = () => ((a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296)
+  const days = Array.from({ length: 369 }, () => (rnd() < 0.12 ? 1 + Math.floor(rnd() * 5) : 0))
+  for (let i = 369 - 7; i < 369; i++) days[i] = 1 + Math.floor(rnd() * 8) // current streak: last 7 days
+  days[369 - 8] = 0
+  for (let i = 369 - 40; i < 369 - 26; i++) days[i] = 1 + Math.floor(rnd() * 6) // an older 14-day run
+  days[369 - 41] = 0; days[369 - 26] = 0
+  const weeks = []
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
+  return weeks
+}
+
 export const sample = {
+  calendar: sampleCalendar(),
   login: "swaraj1105",
   tagline: "TypeScript developer. Working on rippleit right now.",
   followers: 0, repoCount: 7, stars: 0, commits: 337, prs: 61, bestStreak: 14,

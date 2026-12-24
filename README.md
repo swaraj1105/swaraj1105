@@ -8,6 +8,8 @@
 
 <img src="assets/stats.svg" width="880" alt="Commits, pull requests, stars and best streak">
 
+<img src="assets/activity.svg" width="880" alt="Contribution activity for the last year with current and best streaks">
+
 <img src="assets/projects.svg" width="880" alt="Projects">
 
 <!--projects:start-->
