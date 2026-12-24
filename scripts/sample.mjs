@@ -16,7 +16,9 @@ function sampleCalendar() {
 export const sample = {
   calendar: sampleCalendar(),
   login: "swaraj1105",
-  tagline: "TypeScript developer. Working on rippleit right now.",
+  name: "Swaraj Patil",
+  location: "Mumbai",
+  tagline: "Full-stack TypeScript developer.",
   followers: 0, repoCount: 7, stars: 0, commits: 337, prs: 61, bestStreak: 14,
   statsNote: "last 12 months",
   avatar: null,

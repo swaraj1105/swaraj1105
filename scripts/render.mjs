@@ -36,11 +36,24 @@ function wrap(text, width, lines) {
   const words = String(text || "").split(/\s+/).filter(Boolean)
   const out = []
   let cur = ""
-  for (const w of words) {
-    if ((cur + " " + w).trim().length > width) { out.push(cur); cur = w } else cur = (cur + " " + w).trim()
+  let overflow = false
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]
+    const next = (cur + " " + w).trim()
+    if (cur && next.length > width) {
+      if (out.length === lines - 1) { overflow = true; break }
+      out.push(cur)
+      cur = w
+    } else {
+      cur = next
+    }
   }
   if (cur) out.push(cur)
-  if (out.length > lines) { out.length = lines; out[lines - 1] = trunc(out[lines - 1] + "…", width) }
+  if (overflow && out.length) {
+    let last = out[out.length - 1].replace(/[,;:\-–—]+$/, "")
+    while (last.length + 1 > width && last.includes(" ")) last = last.slice(0, last.lastIndexOf(" ")).replace(/[,;:\-–—]+$/, "")
+    out[out.length - 1] = (last.length + 1 > width ? last.slice(0, width - 1) : last) + "…"
+  }
   return out
 }
 
@@ -195,29 +208,41 @@ export function profileSvg(d) {
   const W = 880
   const H = 150
   const avatar = d.avatar
-    ? `<image href="${d.avatar}" x="0" y="0" width="96" height="96" style="image-rendering:pixelated" preserveAspectRatio="xMidYMid slice"/>`
-    : `<rect width="96" height="96" fill="#12233d"/>${identicon(d.login, 8, 8, 10)}`
-  const facts = [`${d.followers ?? 0} followers`, `${d.repoCount ?? 0} repositories`, `★ ${d.stars ?? 0} stars`].join("  ·  ")
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)}. ${esc(d.tagline)}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>
-  ${pixelText(d.login, 36, 30, 4, "#ffffff")}
-  <text x="36" y="92" font-family="${MONO}" font-size="16" fill="#a9b1c6" shape-rendering="auto">${esc(trunc(d.tagline, 62))}</text>
-  <text x="36" y="124" font-family="${MONO}" font-size="12" fill="#6b7389" shape-rendering="auto">${esc(facts)}</text>
-  <g transform="translate(${W - 36 - 100},25)"><rect x="-4" y="-4" width="104" height="104" fill="#ffffff"/><svg x="0" y="0" width="96" height="96" viewBox="0 0 96 96">${avatar}</svg></g></svg>`
+    ? `<defs><clipPath id="avatar-clip"><rect width="96" height="96" rx="14"/></clipPath></defs><g clip-path="url(#avatar-clip)"><image href="${d.avatar}" x="0" y="0" width="96" height="96" style="image-rendering:pixelated" preserveAspectRatio="xMidYMid slice"/></g><rect x=".75" y=".75" width="94.5" height="94.5" rx="14" fill="none" stroke="#2d3648" stroke-width="1.5"/>`
+    : `<rect width="96" height="96" rx="14" fill="#12233d" stroke="#2d3648" stroke-width="1.5"/>${identicon(d.login, 8, 8, 10)}`
+  const displayName = (d.name && d.name.trim()) || d.login
+  const factsList = []
+  if (displayName.toLowerCase() !== String(d.login || "").toLowerCase()) factsList.push(`@${d.login}`)
+  if (d.location) factsList.push(d.location)
+  if ((d.followers ?? 0) > 0) factsList.push(`${d.followers} ${d.followers === 1 ? "follower" : "followers"}`)
+  factsList.push(`${d.repoCount ?? 0} ${d.repoCount === 1 ? "repository" : "repositories"}`)
+  if ((d.stars ?? 0) > 0) factsList.push(`★ ${d.stars} ${d.stars === 1 ? "star" : "stars"}`)
+  const facts = factsList.join("  ·  ")
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(displayName)} (@${esc(d.login)}). ${esc(d.tagline)}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>
+  ${pixelText(displayName, 36, 30, 4, "#ffffff")}
+  <text x="36" y="92" font-family="${MONO}" font-size="16" fill="#c3cadb" shape-rendering="auto">${esc(trunc(d.tagline, 62))}</text>
+  <text x="36" y="124" font-family="${MONO}" font-size="12" fill="#8b93a7" shape-rendering="auto">${esc(facts)}</text>
+  <g transform="translate(${W - 36 - 96},27)">${avatar}</g></svg>`
 }
 
 export function statsSvg(d) {
   const W = 880
-  const H = 112
+  const H = 116
+  const hasCalendar = Array.isArray(d.calendar) && d.calendar.length > 0
+  const activeDays = hasCalendar ? summarize(d.calendar).active : null
+  const third = (d.stars ?? 0) > 0 ? [String(d.stars), "STARS"] : [String(d.repoCount ?? 0), "REPOS"]
+  const fourth = activeDays !== null ? [String(activeDays), "ACTIVE DAYS"] : [`${d.bestStreak ?? 0}D`, "BEST STREAK"]
   const items = [
     [String(d.commits ?? 0), "COMMITS"],
     [String(d.prs ?? 0), "PULL REQS"],
-    [String(d.stars ?? 0), "STARS"],
-    [`${d.bestStreak ?? 0}D`, "BEST STREAK"],
+    third,
+    fourth,
   ]
   const col = (W - 48) / 4
-  const cells = items.map(([n, label], i) => pixelText(n, 28 + i * col, 18, 5, "#ffffff") + pixelText(label, 28 + i * col, 66, 2, "#8b93a7")).join("")
+  const cells = items.map(([n, label], i) => pixelText(n, 28 + i * col, 20, 5, "#ffffff") + pixelText(label, 28 + i * col, 68, 2, "#8b93a7")).join("")
   const note = esc(d.statsNote || "")
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)} has ${d.commits} commits in the last year, ${d.prs} pull requests, ${d.stars} stars and a best streak of ${d.bestStreak} days" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>${cells}${note ? `<text x="${W - 28}" y="${H - 9}" text-anchor="end" font-family="${MONO}" font-size="10" fill="#5a6176" shape-rendering="auto">${note}</text>` : ""}</svg>`
+  const summary = items.map(([n, label]) => `${n} ${label.toLowerCase()}`).join(", ")
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)}: ${esc(summary)}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>${cells}${note ? `<text x="${W - 28}" y="${H - 11}" text-anchor="end" font-family="${MONO}" font-size="10" fill="#8b93a7" shape-rendering="auto">${note}</text>` : ""}</svg>`
 }
 
 export function headingSvg(text) {
@@ -227,17 +252,40 @@ export function headingSvg(text) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(text)}" shape-rendering="crispEdges">${pixelText("> " + text, 0, 6, 4, "#4ade80")}<line x1="${w + 16}" y1="20" x2="${W}" y2="20" stroke="#25402f" stroke-width="2" stroke-dasharray="4 6"/></svg>`
 }
 
+const SOCIAL_ICONS = {
+  linkedin: [".X.....", ".......", ".X.XXX.", ".X.X..X", ".X.X..X", ".X.X..X", ".X.X..X"],
+  email: ["XXXXXXX", "XX...XX", "X.X.X.X", "X..X..X", "X.....X", "X.....X", "XXXXXXX"],
+  github: ["X......", ".X.....", "..X....", ".X.....", "X......", ".......", "...XXXX"],
+}
+
+export function badgeSvg(iconKey, label, value) {
+  const H = 38
+  const fullTextLen = label.length + (value ? value.length + 3 : 0)
+  const W = Math.round(42 + fullTextLen * 7.25 + 18)
+  const icon = (SOCIAL_ICONS[iconKey] || SOCIAL_ICONS.github)
+    .flatMap((row, cy) => [...row].map((ch, cx) => (ch === "X" ? `<rect x="${16 + cx * 2}" y="${12 + cy * 2}" width="2" height="2" fill="#4ade80"/>` : "")))
+    .join("")
+  const text = value
+    ? `${esc(label)}<tspan fill="#5a647a"> · </tspan><tspan fill="#c3cadb" font-weight="400">${esc(value)}</tspan>`
+    : esc(label)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}${value ? `: ${esc(value)}` : ""}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="10" ${PANEL}/>${icon}<text x="40" y="23" font-family="${MONO}" font-size="12" font-weight="700" fill="#ffffff" shape-rendering="auto">${text}</text></svg>`
+}
+
 export function cardSvg(p) {
   const W = 430
   const H = 150
-  const desc = wrap(p.description || "A project in progress.", 36, 3)
+  const desc = wrap(p.description || "A project in progress.", 38, 3)
   const STAR = ["...X...", "..XXX..", "XXXXXXX", ".XXXXX.", "..XXX..", ".XX.XX.", ".X...X."]
-  const starPix = (x, y) => STAR.flatMap((row, cy) => [...row].map((ch, cx) => (ch === "X" ? `<rect x="${x + cx * 2}" y="${y + cy * 2}" width="2" height="2" fill="#4ade80"/>` : ""))).join("")
+  const ARROW = ["..XXXXX", "....XXX", "...XX.X", "..XX..X", ".XX...X", "XX.....", "X......"]
+  const pixIcon = (grid, x, y, fill) => grid.flatMap((row, cy) => [...row].map((ch, cx) => (ch === "X" ? `<rect x="${x + cx * 2}" y="${y + cy * 2}" width="2" height="2" fill="${fill}"/>` : ""))).join("")
+  const footerLeft = (p.stars ?? 0) > 0
+    ? `${pixIcon(STAR, 16, 121, "#4ade80")}${pixelText(String(p.stars), 38, 122, 2, "#4ade80")}`
+    : `${pixIcon(ARROW, 16, 122, "#4ade80")}${pixelText(p.homepage ? "LIVE" : "REPO", 36, 124, 1.5, "#8b93a7")}`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(p.name)}: ${esc(p.description || "")}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" ${PANEL}/>
   <rect x="16" y="16" width="96" height="96" rx="10" fill="#12233d"/>${identicon(p.name, 24, 24, 10, p.color || "#2f7fd1")}
   <text x="128" y="36" font-family="${MONO}" font-size="15" font-weight="700" fill="#ffffff" shape-rendering="auto">${esc(trunc(p.name, 24))}</text>
-  ${desc.map((l, i) => `<text x="128" y="${58 + i * 17}" font-family="${MONO}" font-size="12" fill="#8b93a7" shape-rendering="auto">${esc(l)}</text>`).join("")}
-  ${starPix(16, 121)}${pixelText(String(p.stars ?? 0), 38, 122, 2, "#4ade80")}
+  ${desc.map((l, i) => `<text x="128" y="${58 + i * 17}" font-family="${MONO}" font-size="12" fill="#9aa3b8" shape-rendering="auto">${esc(l)}</text>`).join("")}
+  ${footerLeft}
   ${p.language ? `<circle cx="${W - 16 - (p.language.length * 6.6) - 14}" cy="130" r="5" fill="${esc(p.color || "#3178c6")}"/><text x="${W - 16}" y="134" text-anchor="end" font-family="${MONO}" font-size="11" fill="#8b93a7" shape-rendering="auto">${esc(p.language)}</text>` : ""}</svg>`
 }
 
@@ -261,7 +309,7 @@ export function activitySvg(d) {
   }))
   const gridW = weeks.length * step - gap
   const legendX = gx + gridW - (5 * step + pixelWidth("MORE", 1.5) + pixelWidth("LESS", 1.5) + 16)
-  const legend = pixelText("LESS", legendX, gy + 7 * step + 6, 1.5, "#6b7389") + ramp.map((c, i) => `<rect x="${legendX + pixelWidth("LESS", 1.5) + 8 + i * step}" y="${gy + 7 * step + 5}" width="${cell}" height="${cell}" fill="${c}"/>`).join("") + pixelText("MORE", legendX + pixelWidth("LESS", 1.5) + 16 + 5 * step, gy + 7 * step + 6, 1.5, "#6b7389")
+  const legend = pixelText("LESS", legendX, gy + 7 * step + 6, 1.5, "#8b93a7") + ramp.map((c, i) => `<rect x="${legendX + pixelWidth("LESS", 1.5) + 8 + i * step}" y="${gy + 7 * step + 5}" width="${cell}" height="${cell}" fill="${c}"/>`).join("") + pixelText("MORE", legendX + pixelWidth("LESS", 1.5) + 16 + 5 * step, gy + 7 * step + 6, 1.5, "#8b93a7")
   const sx = gx + gridW + 56
   const stat = (label, value, i) => pixelText(label, sx, 48 + i * 56, 2, "#8b93a7") + pixelText(value, sx, 48 + i * 56 + 19, 3, "#ffffff")
   const css = `.today{animation:t 1.4s steps(1) infinite}@keyframes t{50%{fill:#ffffff}}@media (prefers-reduced-motion: reduce){.today{animation:none}}`
