@@ -207,7 +207,7 @@ export function profileSvg(d) {
 
 export function statsSvg(d) {
   const W = 880
-  const H = 104
+  const H = 112
   const items = [
     [String(d.commits ?? 0), "COMMITS"],
     [String(d.prs ?? 0), "PULL REQS"],
@@ -217,7 +217,7 @@ export function statsSvg(d) {
   const col = (W - 48) / 4
   const cells = items.map(([n, label], i) => pixelText(n, 28 + i * col, 18, 5, "#ffffff") + pixelText(label, 28 + i * col, 66, 2, "#8b93a7")).join("")
   const note = esc(d.statsNote || "")
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)} has ${d.commits} commits in the last year, ${d.prs} pull requests, ${d.stars} stars and a best streak of ${d.bestStreak} days" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>${cells}${note ? `<text x="${W - 28}" y="26" text-anchor="end" font-family="${MONO}" font-size="10" fill="#5a6176" shape-rendering="auto">${note}</text>` : ""}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)} has ${d.commits} commits in the last year, ${d.prs} pull requests, ${d.stars} stars and a best streak of ${d.bestStreak} days" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>${cells}${note ? `<text x="${W - 28}" y="${H - 9}" text-anchor="end" font-family="${MONO}" font-size="10" fill="#5a6176" shape-rendering="auto">${note}</text>` : ""}</svg>`
 }
 
 export function headingSvg(text) {
