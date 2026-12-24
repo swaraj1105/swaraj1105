@@ -8,8 +8,6 @@
 
 <img src="assets/stats.svg" width="880" alt="Commits, pull requests, stars and best streak">
 
-<img src="assets/activity.svg" width="880" alt="Contribution activity for the last year with current and best streaks">
-
 <img src="assets/projects.svg" width="880" alt="Projects">
 
 <!--projects:start-->
@@ -20,6 +18,8 @@
 <tr><td><a href="https://github.com/swaraj1105/metagenomic-dashboard"><img src="assets/card-7.svg" width="430" alt="metagenomic-dashboard"></a></td><td></td></tr>
 </table>
 <!--projects:end-->
+
+<img src="assets/activity.svg" width="880" alt="Contribution activity for the last year with current and best streaks">
 
 </div>
 
