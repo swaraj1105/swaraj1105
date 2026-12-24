@@ -1,7 +1,7 @@
 // Rebuilds everything in assets/ and the project grid in README.md from live GitHub data.
 // Run by the workflow every day; run it by hand with `node scripts/generate.mjs` (add GITHUB_TOKEN for live data).
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs"
-import { roomSvg, profileSvg, statsSvg, headingSvg, cardSvg, activitySvg } from "./render.mjs"
+import { roomSvg, profileSvg, statsSvg, headingSvg, badgeSvg, cardSvg, activitySvg } from "./render.mjs"
 import { summarize } from "./calendar.mjs"
 import { sample } from "./sample.mjs"
 
@@ -78,6 +78,7 @@ async function live() {
   const lead = repos[0]?.name
   return {
     login: LOGIN,
+    name: (u.name && u.name.trim()) || LOGIN,
     location: (u.location && u.location.trim()) || "",
     tagline: (u.bio && u.bio.trim()) || (lead ? `Full-stack TypeScript developer. Building ${lead} right now.` : "Full-stack developer."),
     followers: u.followers.totalCount,
@@ -111,6 +112,10 @@ writeFileSync("assets/activity.svg", activitySvg(data))
 writeFileSync("assets/projects.svg", headingSvg("PROJECTS"))
 writeFileSync("assets/stack.svg", headingSvg("STACK"))
 writeFileSync("assets/build.svg", headingSvg("HOW I BUILD"))
+writeFileSync("assets/connect.svg", headingSvg("CONNECT"))
+writeFileSync("assets/social-linkedin.svg", badgeSvg("linkedin", "LINKEDIN", "swaraj-patil"))
+writeFileSync("assets/social-email.svg", badgeSvg("email", "EMAIL", "patilswaraj703@gmail.com"))
+writeFileSync("assets/social-github.svg", badgeSvg("github", "GITHUB", LOGIN))
 data.projects.forEach((p, i) => writeFileSync(`assets/card-${i + 1}.svg`, cardSvg(p)))
 
 // README: static intro and outro stay as written; the project grid between the markers is rebuilt.

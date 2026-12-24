@@ -210,14 +210,16 @@ export function profileSvg(d) {
   const avatar = d.avatar
     ? `<defs><clipPath id="avatar-clip"><rect width="96" height="96" rx="14"/></clipPath></defs><g clip-path="url(#avatar-clip)"><image href="${d.avatar}" x="0" y="0" width="96" height="96" style="image-rendering:pixelated" preserveAspectRatio="xMidYMid slice"/></g><rect x=".75" y=".75" width="94.5" height="94.5" rx="14" fill="none" stroke="#2d3648" stroke-width="1.5"/>`
     : `<rect width="96" height="96" rx="14" fill="#12233d" stroke="#2d3648" stroke-width="1.5"/>${identicon(d.login, 8, 8, 10)}`
+  const displayName = (d.name && d.name.trim()) || d.login
   const factsList = []
+  if (displayName.toLowerCase() !== String(d.login || "").toLowerCase()) factsList.push(`@${d.login}`)
   if (d.location) factsList.push(d.location)
   if ((d.followers ?? 0) > 0) factsList.push(`${d.followers} ${d.followers === 1 ? "follower" : "followers"}`)
   factsList.push(`${d.repoCount ?? 0} ${d.repoCount === 1 ? "repository" : "repositories"}`)
   if ((d.stars ?? 0) > 0) factsList.push(`★ ${d.stars} ${d.stars === 1 ? "star" : "stars"}`)
   const facts = factsList.join("  ·  ")
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(d.login)}. ${esc(d.tagline)}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>
-  ${pixelText(d.login, 36, 30, 4, "#ffffff")}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(displayName)} (@${esc(d.login)}). ${esc(d.tagline)}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" ${PANEL}/>
+  ${pixelText(displayName, 36, 30, 4, "#ffffff")}
   <text x="36" y="92" font-family="${MONO}" font-size="16" fill="#c3cadb" shape-rendering="auto">${esc(trunc(d.tagline, 62))}</text>
   <text x="36" y="124" font-family="${MONO}" font-size="12" fill="#8b93a7" shape-rendering="auto">${esc(facts)}</text>
   <g transform="translate(${W - 36 - 96},27)">${avatar}</g></svg>`
@@ -248,6 +250,25 @@ export function headingSvg(text) {
   const H = 40
   const w = pixelWidth("> " + text, 4)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(text)}" shape-rendering="crispEdges">${pixelText("> " + text, 0, 6, 4, "#4ade80")}<line x1="${w + 16}" y1="20" x2="${W}" y2="20" stroke="#25402f" stroke-width="2" stroke-dasharray="4 6"/></svg>`
+}
+
+const SOCIAL_ICONS = {
+  linkedin: [".X.....", ".......", ".X.XXX.", ".X.X..X", ".X.X..X", ".X.X..X", ".X.X..X"],
+  email: ["XXXXXXX", "XX...XX", "X.X.X.X", "X..X..X", "X.....X", "X.....X", "XXXXXXX"],
+  github: ["X......", ".X.....", "..X....", ".X.....", "X......", ".......", "...XXXX"],
+}
+
+export function badgeSvg(iconKey, label, value) {
+  const H = 38
+  const fullTextLen = label.length + (value ? value.length + 3 : 0)
+  const W = Math.round(42 + fullTextLen * 7.25 + 18)
+  const icon = (SOCIAL_ICONS[iconKey] || SOCIAL_ICONS.github)
+    .flatMap((row, cy) => [...row].map((ch, cx) => (ch === "X" ? `<rect x="${16 + cx * 2}" y="${12 + cy * 2}" width="2" height="2" fill="#4ade80"/>` : "")))
+    .join("")
+  const text = value
+    ? `${esc(label)}<tspan fill="#5a647a"> · </tspan><tspan fill="#c3cadb" font-weight="400">${esc(value)}</tspan>`
+    : esc(label)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}${value ? `: ${esc(value)}` : ""}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="10" ${PANEL}/>${icon}<text x="40" y="23" font-family="${MONO}" font-size="12" font-weight="700" fill="#ffffff" shape-rendering="auto">${text}</text></svg>`
 }
 
 export function cardSvg(p) {
