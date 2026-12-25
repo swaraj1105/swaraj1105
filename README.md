@@ -63,5 +63,3 @@ TypeScript, React, Next.js, Tailwind CSS, Postgres, Firebase, Supabase, WebRTC, 
 </p>
 
 ---
-
-<sub>Drawn by <a href="scripts/"><code>scripts/</code></a> and refreshed daily by a GitHub Action &nbsp;·&nbsp; <a href="https://github.com/swaraj1105?tab=repositories">All repositories</a></sub>
