@@ -120,7 +120,7 @@ data.projects.forEach((p, i) => writeFileSync(`assets/card-${i + 1}.svg`, cardSv
 const start = "<!--projects:start-->", end = "<!--projects:end-->"
 const readme = readFileSync("README.md", "utf8")
 const cells = data.projects.map((p, i) => {
-  const href = p.homepage || p.url || `https://github.com/${LOGIN}/${p.name}`
+  const href = p.url || `https://github.com/${LOGIN}/${p.name}` // always the code, never the live site
   return `<a href="${href}"><img src="assets/card-${i + 1}.svg" width="49%" alt="${p.name}"></a>`
 })
 const rows = []
