@@ -20,16 +20,16 @@
 
 <!--projects:start-->
 <p align="center">
-  <a href="https://ghost-drops.vercel.app/"><img src="assets/card-1.svg" width="49%" alt="ghost-drop"></a>
-  <a href="https://rippleit-ten.vercel.app"><img src="assets/card-2.svg" width="49%" alt="rippleit"></a>
+  <a href="https://github.com/swaraj1105/ghost-drop"><img src="assets/card-1.svg" width="49%" alt="ghost-drop"></a>
+  <a href="https://github.com/swaraj1105/rippleit"><img src="assets/card-2.svg" width="49%" alt="rippleit"></a>
 </p>
 <p align="center">
-  <a href="https://finance-ledger-wine.vercel.app"><img src="assets/card-3.svg" width="49%" alt="finance-ledger"></a>
-  <a href="https://attendance-app-drab.vercel.app"><img src="assets/card-4.svg" width="49%" alt="attendance-app"></a>
+  <a href="https://github.com/swaraj1105/finance-ledger"><img src="assets/card-3.svg" width="49%" alt="finance-ledger"></a>
+  <a href="https://github.com/swaraj1105/attendance-app"><img src="assets/card-4.svg" width="49%" alt="attendance-app"></a>
 </p>
 <p align="center">
-  <a href="https://venuevista-ochre.vercel.app"><img src="assets/card-5.svg" width="49%" alt="venuevista"></a>
-  <a href="https://metagenomic-dashboard.vercel.app"><img src="assets/card-6.svg" width="49%" alt="metagenomic-dashboard"></a>
+  <a href="https://github.com/swaraj1105/venuevista"><img src="assets/card-5.svg" width="49%" alt="venuevista"></a>
+  <a href="https://github.com/swaraj1105/metagenomic-dashboard"><img src="assets/card-6.svg" width="49%" alt="metagenomic-dashboard"></a>
 </p>
 <!--projects:end-->
 
