@@ -29,7 +29,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/swaraj1105/venuevista"><img src="assets/card-5.svg" width="49%" alt="venuevista"></a>
-  <a href="https://github.com/swaraj1105/metagenomic-dashboard"><img src="assets/card-6.svg" width="49%" alt="metagenomic-dashboard"></a>
+  <a href="https://github.com/swaraj1105/tally"><img src="assets/card-6.svg" width="49%" alt="tally"></a>
 </p>
 <!--projects:end-->
 
